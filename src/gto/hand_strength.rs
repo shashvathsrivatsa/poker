@@ -8,6 +8,8 @@ pub fn hand_strength(your_cards: &[Option<Card>; 2], community: &[Option<Card>; 
     let deck: Vec<Card> = Deck::new().draw_pile;
 
     // Enumerate all community outcomes
+    println!("Enumerating all community outcomes...");
+
     let all_community: Vec<[Card; 5]> = deck.iter()
         .filter(|c| your_cards.iter().all(|o| !c.strictly_eq(&o)))
         .filter(|c| community.iter().filter(|c| c.is_some()).all(|o| !c.strictly_eq(&o.unwrap())))
@@ -26,7 +28,14 @@ pub fn hand_strength(your_cards: &[Option<Card>; 2], community: &[Option<Card>; 
     .collect();
 
     // Enumerate all outcomes
-    let all_outcomes = all_community.par_iter().map(|&community_pot| {
+    println!("Enumerating all outcomes...");
+
+    let pb = ProgressBar::new(all_community.len() as u64);
+    pb.set_style(ProgressStyle::default_bar()
+        .template("{elapsed_precise} {bar:40} {human_pos}/{human_len} ({eta})")
+        .unwrap());
+
+    let all_outcomes = all_community.par_iter().progress_with(pb).map(|&community_pot| {
         let all_opp_cards = deck.iter()
             .filter(|c| your_cards.iter().all(|o| !c.strictly_eq(&o)))
             .filter(move |c| community_pot.iter().all(|o| !c.strictly_eq(o)))
@@ -36,10 +45,21 @@ pub fn hand_strength(your_cards: &[Option<Card>; 2], community: &[Option<Card>; 
         (community_pot, all_opp_cards)
     });
 
-    let total_count = all_outcomes.clone().map(|(_, all_opp_cards)| all_opp_cards.count()).sum::<usize>();
+    let total_count = all_community.par_iter()
+        .map(|&community_pot| {
+            deck.iter()
+                .filter(|c| your_cards.iter().all(|o| !c.strictly_eq(&o)))
+                .filter(move |c| community_pot.iter().all(|o| !c.strictly_eq(o)))
+                .permutations(2)
+                .count()
+        })
+    .sum::<usize>();
+
     println!("Total possible outcomes: {}", total_count.separate_with_commas());
 
     // Remove redundant outcomes
+    println!("Removing redundancies...");
+
     let mut indexer: hand_indexer_t = unsafe { std::mem::zeroed() };
     unsafe { hand_indexer_init(3, [2u8, 5, 2].as_ptr(), &mut indexer); }
 
