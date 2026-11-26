@@ -7,8 +7,8 @@ fn main() {
     state.start();
 
     [
-        Call,
-        Call,
+        // Call,
+        // Call,
 
         // Call,
         // Call,
@@ -19,5 +19,7 @@ fn main() {
 
     let hand_strength = hand_strength(&state.players[0].hole_cards, &state.community_cards);
     println!("Hand strength: {}", hand_strength.percent());
+
+    cfr();
 }
 
