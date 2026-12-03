@@ -24,7 +24,7 @@ pub use bitvec::prelude::*;
 pub use itertools::Itertools;
 pub use rand::{ Rng, rngs::StdRng, SeedableRng, seq::SliceRandom, thread_rng };
 pub use rayon::prelude::*;
-pub use indicatif::{ParallelProgressIterator, ProgressBar, ProgressStyle};
+pub use indicatif::{ ParallelProgressIterator, ProgressBar, ProgressStyle };
 
 #[repr(C)]
 struct hand_indexer_t([u8; 1024]); // oversized opaque, zeroed on init

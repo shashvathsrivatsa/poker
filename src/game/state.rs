@@ -20,7 +20,9 @@ pub struct State {
 }
 
 impl State {
-    fn create_std(players: usize, deck: Deck) -> Self {
+
+    // ——— Constructors ———————————————————————————————————————————————————————————————————————————
+    fn create(players: usize, deck: Deck) -> Self {
         // let dealer = thread_rng().gen_range(0..players);
         let dealer = 0;
         let big_blind = 400;
@@ -42,14 +44,14 @@ impl State {
 
     }
 
-    pub fn create(players: usize) -> Self {
+    pub fn create_std(players: usize) -> Self {
         let mut deck = Deck::new();
         deck.shuffle();
-        State::create_std(players, deck)
+        State::create(players, deck)
     }
 
     pub fn create_sim(players: usize) -> Self {
-        State::create_std(players, Deck::from_sim())
+        State::create(players, Deck::from_sim())
     }
 
     pub fn start(&mut self) {
@@ -77,6 +79,7 @@ impl State {
         self.players.iter_mut().for_each(|p| p.hole_cards[1] = Some(self.deck.draw()));
     }
 
+    // ——— Play ———————————————————————————————————————————————————————————————————————————————————
     pub fn turn(&mut self, action: Action) {
         if self.cur_street == Showdown { panic!("game is over"); }
 
@@ -204,6 +207,7 @@ impl State {
         self.pot = 0;
     }
 
+    // ——— Log ————————————————————————————————————————————————————————————————————————————————————
     pub fn table(&self) {
         println!(
             "{} \nCommunity cards: {} {} {} {} {} \nPot: ${} \nCurrent bet: ${} \nMinimum raise: ${} \n",
